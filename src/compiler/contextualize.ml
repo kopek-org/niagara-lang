@@ -1047,6 +1047,10 @@ let value acc (v : val_decl) =
   }
 
 let opposition_group acc (g : opp_group_decl) =
+  let _empty_group_err =
+    if g.og_partners = [] then
+      Report.raise_empty_opp_group g.og_name
+  in
   let partners =
     List.fold_left (fun ps p ->
         Variable.Set.add

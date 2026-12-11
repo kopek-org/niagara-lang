@@ -22,6 +22,7 @@ type error = private
   | MissingBacking of { loc : Pos.t; dest : Variable.t }
   | MultipleBacking of { locs : Pos.t list; dest : Variable.t }
   | NonLinearBase of { loc : Pos.t; value : Variable.t }
+  | EmptyOppGroup of { loc : Pos.t; name : string }
   | User of { locs : Pos.t list; msg : string }
 
 val print_error : ProgramInfo.t -> Format.formatter -> error -> unit
@@ -81,6 +82,8 @@ val raise_multiple_backing_error :
 
 val raise_nonlinear_base_error :
   ?loc:Pos.t -> ProgramInfo.t -> Variable.t -> 'a
+
+val raise_empty_opp_group : ?loc:Pos.t -> string -> 'a
 
 (** Initializes logs. Reporter uses
     standard output/error. For CLI use. *)

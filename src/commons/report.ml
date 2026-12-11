@@ -22,6 +22,7 @@ type error =
   | MissingBacking of { loc : Pos.t; dest : Variable.t }
   | MultipleBacking of { locs : Pos.t list; dest : Variable.t }
   | NonLinearBase of { loc : Pos.t; value : Variable.t }
+  | EmptyOppGroup of { loc : Pos.t; name : string }
   | User of { locs : Pos.t list; msg : string }
 
 let print_error (pinfo : ProgramInfo.t) fmt (err : error) =
@@ -107,6 +108,9 @@ let print_error (pinfo : ProgramInfo.t) fmt (err : error) =
     Format.fprintf fmt "Error, %a:@\nCannot use non-linear value '%s' as base"
       Pos.Text.pp loc
       (VarInfo.get_any_name pinfo.var_info value)
+  | EmptyOppGroup { loc; name } ->
+    Format.fprintf fmt "Error, %a:@\nOpposition group %s cannot be empty"
+      Pos.Text.pp loc name
   | User { locs = _; msg } ->
     Format.pp_print_string fmt msg
 
@@ -179,6 +183,9 @@ let raise_multiple_backing_error ?(locs = []) pinfo dest =
 
 let raise_nonlinear_base_error ?(loc = Pos.dummy) pinfo value =
   log_error "Non-linear base" pinfo (NonLinearBase { loc; value })
+
+let raise_empty_opp_group ?(loc = Pos.dummy) name =
+  log_error "Empty opp group" ProgramInfo.dummy (EmptyOppGroup { loc; name })
 
 let raise_error ?(locs = []) fmt =
   let k msg = log_error "Usage error" ProgramInfo.dummy (User { locs; msg }) in
