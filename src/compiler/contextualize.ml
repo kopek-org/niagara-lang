@@ -148,33 +148,32 @@ end = struct
              exists in one of downstream variables but is included in the
              projections. This is to avoid a result with groups that can be
              poured in some cases. *)
-          let shapes, (pshapes, forbidden) =
-            Variable.Map.fold (fun v projs (shapes, (pshapes, forbidden)) ->
+          let pshapes =
+            (* Starting by adding simple projections to ensure they exist.
+               They can be sliced or pruned in the next step. *)
+            Context.Group.Set.fold (fun p s -> Context.shape_of_groups [p] :: s)
+              projections []
+          in
+          let shapes, (pshapes, allowed) =
+            Variable.Map.fold (fun v projs (shapes, (pshapes, allowed)) ->
                 let shapes, var_shape = resolve_var v shapes in
                 let vperi = Context.shape_perimeter var_shape in
-                shapes, Context.Group.Set.fold (fun proj (pshapes, forbidden) ->
+                shapes, Context.Group.Set.fold (fun proj (pshapes, allowed) ->
                     Context.shape_cut_out var_shape proj :: pshapes,
-                    Context.Group.union (Context.Group.inter forbidden vperi)
-                      (Context.Group.diff forbidden proj)
+                    Context.Group.union (Context.Group.inter allowed vperi)
+                      (Context.Group.diff allowed proj)
                   )
-                  projs (pshapes, forbidden))
-              from_vars (shapes, ([], Context.any_projection t.contexts))
+                  projs (pshapes, allowed))
+              from_vars (shapes, (pshapes, Context.any_projection t.contexts))
           in
           let shape_from_vars =
             match pshapes with
             | [] -> Context.shape_of_everything t.contexts
             | s::ss -> List.fold_left Context.shape_clip s ss
           in
-          let filtered_shape = Context.shape_cut_out shape_from_vars forbidden in
-          (* Additionally, for simple projection constraints, we just need to
-             add distinction of what exists in the projection from what exists
-             ouside *)
-          let shape_with_projs =
-            Context.Group.Set.fold (fun p s -> Context.shape_imprint_projection s p)
-            projections filtered_shape
-          in
-          Variable.Map.add v shape_with_projs shapes,
-          shape_with_projs
+          let filtered_shape = Context.shape_cut_out shape_from_vars allowed in
+          Variable.Map.add v filtered_shape shapes,
+          filtered_shape
     in
     Variable.Map.fold (fun v _ shapes ->
         fst @@ resolve_var v shapes)

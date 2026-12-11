@@ -1,0 +1,15 @@
+contexte A :
+- A1
+- A2
+
+acteur i
+
+entree assiette x
+operation
+pour A(A1)
+sur assiette x
+ quotepart 100% vers i[x]
+
+valeur observable test : assiette x(A2)
+
+# No error because x(A2) is not distributed, must fix
