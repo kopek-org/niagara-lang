@@ -96,12 +96,16 @@ let result_to_var { acc; form; cond; deps; rev_deps } (target : Variable.t) =
         | Merge vars -> EMerge vars
     }
   in
-  if Condition.is_never cond then acc, eq else
-    let acc = add_eq acc target eq in
-    let cond_evts = Condition.events_of cond in
-    let acc = add_deps acc (Variable.Set.elements deps) cond_evts [target] in
-    let acc = add_deps acc [target] cond_evts (Variable.Set.elements rev_deps) in
-    acc, eq
+  (* let _never_error = *)
+  (*   if Condition.is_never cond then *)
+  (*     Report.raise_error "Value %a is never valuated" *)
+  (*        VarInfo.print (Variable.Map.find target acc.pinfos.var_info) *)
+  (* in *)
+  let acc = add_eq acc target eq in
+  let cond_evts = Condition.events_of cond in
+  let acc = add_deps acc (Variable.Set.elements deps) cond_evts [target] in
+  let acc = add_deps acc [target] cond_evts (Variable.Set.elements rev_deps) in
+  acc, eq
 
 let rec add_to_groups (groups : ('a list * Condition.t) list)
     (obj : 'a) (cond : Condition.t) =
