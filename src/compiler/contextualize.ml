@@ -498,7 +498,10 @@ end = struct
       }
 
   let add_proj_constraint t (v : Variable.t) (proj : Context.Group.t) =
-    if is_partner v t || is_constant v t then t else
+    if Context.is_any_projection t.contexts proj
+    || is_partner v t || is_constant v t
+    then t
+    else
       { t with
         constraints =
           Variable.Map.update v (function
