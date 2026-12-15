@@ -277,10 +277,7 @@ and affect_eq acc (dest : Variable.t) (eq : guarded_eq) =
 
 and dispatch_eqs acc (dest : Variable.t) (aggr : aggregation) =
   match aggr with
-  | One eq ->
-    let acc, eq = affect_eq acc dest eq in
-    if Condition.is_never eq.eq_act then acc, no_existence else
-      add_eq acc dest eq, eq
+  | One eq -> affect_eq acc dest eq
   | More vars ->
     let acc, vars =
       List.fold_left_map (fun acc (v, cond) ->
@@ -300,11 +297,11 @@ and compute_one acc (v : Variable.t) =
     | None ->
       match Variable.Map.find_opt v acc.aggr with
       | None ->
-        let eq_act =
-          if VarInfo.is_input (find_vinfo acc v)
-          then Condition.of_input v else Condition.never
-        in
-        acc, { eq_act; eq_expr = EVar v }
+        if VarInfo.is_input (find_vinfo acc v) then
+          acc, { eq_act = Condition.of_input v; eq_expr = EVar v }
+        else
+          (* In case we need a completely unaffected value *)
+          add_eq acc v no_existence, no_existence
       | Some eqs -> dispatch_eqs acc v eqs
 
 let order_eqs ~filter acc =
