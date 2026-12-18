@@ -968,9 +968,26 @@ let check_backing_requirement t =
         Report.raise_missing_backing_error t.pinfos dest)
     t.phantom_dests
 
+let check_pool_completeness t =
+  let check_distribution v =
+    if not (Variable.Map.mem v t.repartitions) then
+      Report.raise_repartition_error t.pinfos v R.zero
+  in
+  Variable.Map.iter (fun v vinfo ->
+      if VarInfo.classify vinfo = Flow then
+      match vinfo.VarInfo.kind with
+        | PoolInput { shadow = false } ->
+          check_distribution v
+        | PoolIntermediate { shadow = false }
+        | Computed { shadow = false } ->
+          check_distribution v
+        | _ -> ())
+    t.pinfos.var_info
+
 let produce_aggregated_eqs t =
   let _missing_backing_error = check_backing_requirement t in
   let t = convert_constants t in
+  let () = check_pool_completeness t in
   let t = convert_repartitions t in
   let t = convert_flats t in
   let t = convert_comp_val t in
