@@ -63,6 +63,27 @@ let print_ctx_variable infos fmt ((v, proj) : Variable.t * Context.Group.t) =
   Format.fprintf fmt "@[<hv 2>%a@,%a@]" (print_variable infos) v
     (Context.print_projection infos.contexts) proj
 
+let print_user_variable infos fmt (v : Variable.t) =
+  match (Variable.Map.find v infos.var_info).origin with
+    | Named name -> Format.pp_print_string fmt name
+    | LabelOfPartner { partner; label } ->
+      Format.fprintf fmt "%s[%s]"
+        (VarInfo.get_any_name infos.var_info partner)
+        label
+    | ContextSpecialized { origin; context } ->
+      let print_context fmt c =
+        Format.fprintf fmt "%a"
+          (Context.print_group_desc infos.contexts)
+          (Context.group_desc infos.contexts c)
+      in
+      Format.fprintf fmt "%s(%a)"
+        (VarInfo.get_any_name infos.var_info origin)
+        print_context context
+    | OppositionDelta { target; _ } ->
+      Format.fprintf fmt "%s delta"
+      (VarInfo.opposition_target_name infos.var_info target)
+    | _ -> Format.pp_print_string fmt (VarInfo.get_any_name infos.var_info v)
+
 let print_var_contexts infos fmt () =
   Variable.Map.iter (fun v shape ->
       Format.fprintf fmt "@[<hv 2>var %a@ %a@]@;"

@@ -38,6 +38,8 @@ val dummy : t
 
 val print_variable : t -> Format.formatter -> Variable.t -> unit
 
+val print_user_variable : t -> Format.formatter -> Variable.t -> unit
+
 val print_ctx_variable : t -> Format.formatter -> Variable.t * Context.Group.t -> unit
 
 val print_var_contexts : t -> Format.formatter -> unit -> unit

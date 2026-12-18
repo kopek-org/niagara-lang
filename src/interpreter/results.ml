@@ -120,11 +120,6 @@ let update_super_detail_of (super : Variable.t) (detail : Variable.t)
       | Some (Flat _) -> assert false)
     layout
 
-let context_display (world : Context.world) (c : Context.Group.t) =
-  Format.asprintf "%a"
-    (Context.print_group_desc world)
-    (Context.group_desc world c)
-
 let variant_copy (pinfos : ProgramInfo.t) layout
     (targeted_variants : Variable.t Variable.Map.t OppositionTarget.Map.t) =
   OppositionTarget.Map.fold (fun target variants (layout : results_layout) ->
@@ -241,23 +236,21 @@ let build_result_layout (pinfos : ProgramInfo.t) =
                  }),
              variants
            | _ -> update (fun l -> { l with display_name = name }), variants)
-        | LabelOfPartner { partner; label } ->
+        | LabelOfPartner { partner; label = _ } ->
           super_update partner (fun l ->
               { l with
-                display_name =
-                  (VarInfo.get_any_name pinfos.var_info partner)
-                  ^ "[" ^ label ^ "]";
+                display_name = Format.asprintf "%a"
+                    (ProgramInfo.print_user_variable pinfos) v;
               }), variants
         | Cumulative step ->
           update_detail_of ~or_create:false step
             (fun l -> { l with cumulated = Some v }) layout,
           variants
-        | ContextSpecialized { origin; context } ->
+        | ContextSpecialized { origin; context = _ } ->
           super_update origin (fun l ->
               { l with
-                display_name =
-                  (VarInfo.get_any_name pinfos.var_info origin)
-                  ^ "(" ^ (context_display pinfos.contexts context) ^ ")"
+                display_name = Format.asprintf "%a"
+                    (ProgramInfo.print_user_variable pinfos) v;
               }), variants
         | StagedRepartition { rep; stage = _ } ->
           (match (Variable.Map.find rep pinfos.var_info).origin with
@@ -345,11 +338,11 @@ let build_result_layout (pinfos : ProgramInfo.t) =
               | None -> Some (Variable.Map.singleton origin v)
               | Some vrt -> Some (Variable.Map.add origin v vrt))
             variants
-        | OppositionDelta { target; provider = _ } ->
+        | OppositionDelta _ ->
           update (fun l ->
               { l with
-                display_name =
-                  (VarInfo.opposition_target_name pinfos.var_info target)^" delta";
+                display_name = Format.asprintf "%a"
+                    (ProgramInfo.print_user_variable pinfos) v;
               }),
           variants
         | RepartitionSum _ | DeficitSum _ | PoolStage _

@@ -35,12 +35,12 @@ let print_error (pinfo : ProgramInfo.t) fmt (err : error) =
   | Repartition { pool; rep } ->
     Format.fprintf fmt "Error on repartition: ";
     if R.(rep > one) then
-      Format.fprintf fmt "Pool %S is too high (%g%%), needs a deficit"
-        (VarInfo.get_any_name pinfo.var_info pool)
+      Format.fprintf fmt "Pool %a is too high (%g%%), needs a deficit"
+        (ProgramInfo.print_user_variable pinfo) pool
         R.(to_float (rep * ~$100))
     else
-      Format.fprintf fmt "Pool %S is too low (%g%%), needs a default"
-        (VarInfo.get_any_name pinfo.var_info pool)
+      Format.fprintf fmt "Pool %a is too low (%g%%), needs a default"
+        (ProgramInfo.print_user_variable pinfo) pool
         R.(to_float (rep * ~$100))
   | MissingDestination ->
     Format.fprintf fmt "No destination for repartition"
