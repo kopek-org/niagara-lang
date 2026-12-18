@@ -244,7 +244,8 @@ end = struct
     let info = VarInfo.{
         origin = Named name;
         typ = TMoney;
-        kind = if computed then Computed else Intermediary;
+        kind = if computed then Computed { shadow = false }
+          else PoolIntermediate { shadow = false };
         phantom = false;
       }
     in
@@ -257,7 +258,13 @@ end = struct
     match StrMap.find name t.var_table with
     | RefPool v ->
       let info = Variable.Map.find v t.var_info in
-      bind_vinfo v { info with kind = Computed } t
+      let kind =
+        match info.kind with
+        | PoolInput { shadow } | PoolIntermediate { shadow } | Computed { shadow } ->
+          VarInfo.Computed { shadow }
+        | _ -> assert false
+      in
+      bind_vinfo v { info with kind } t
     | _ -> Report.raise_internal_error "Error marking as compute non pool variable"
 
   let register_opp_group t (name : string) (partners : Variable.Set.t) =

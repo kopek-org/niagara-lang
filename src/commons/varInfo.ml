@@ -63,8 +63,9 @@ type kind =
   | Partner of partner_role
   | ParameterInput of { shadow : bool }
   | PoolInput of { shadow : bool }
+  | PoolIntermediate of { shadow : bool }
   | Intermediary
-  | Computed
+  | Computed of { shadow : bool }
   | Value of { observable : bool; cumulative : bool }
   | Event
   | Constant
@@ -104,12 +105,20 @@ let classify t =
   | Event -> Activation
   | Value { cumulative = true; _ } -> Cumul
   | Partner _ | ParameterInput _ | PoolInput _
-  | Intermediary | Computed | Value _ -> classify_origin t.origin
+  | PoolIntermediate _ | Intermediary | Computed _ | Value _
+    -> classify_origin t.origin
 
 let is_input t =
   match t.kind with
   | ParameterInput { shadow  = false }
   | PoolInput { shadow  = false } -> true
+  | _ -> false
+
+let is_pool ?(even_shadowed=false) t =
+  match t.kind with
+  | PoolInput { shadow } | PoolIntermediate { shadow }
+  | Computed { shadow } ->
+    even_shadowed || not shadow
   | _ -> false
 
 let is_partner t =

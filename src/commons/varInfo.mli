@@ -55,8 +55,9 @@ type kind =
   | Partner of partner_role
   | ParameterInput of { shadow : bool }
   | PoolInput of { shadow : bool }
+  | PoolIntermediate of { shadow : bool }
   | Intermediary
-  | Computed
+  | Computed of { shadow : bool }
   | Value of { observable : bool; cumulative : bool }
   | Event
   | Constant
@@ -82,6 +83,7 @@ type classify =
 val classify : t -> classify
 
 val is_input : t -> bool
+val is_pool : ?even_shadowed:bool -> t -> bool
 val is_partner : t -> bool
 val is_provider : t -> bool
 val is_event : t -> bool

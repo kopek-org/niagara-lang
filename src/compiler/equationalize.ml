@@ -97,6 +97,8 @@ let create_var_from t ?(shadowing=false) (ov : Variable.t)
         match i.kind with
         | ParameterInput _ -> ParameterInput { shadow }
         | PoolInput _ -> PoolInput { shadow }
+        | PoolIntermediate _ -> PoolIntermediate { shadow }
+        | Computed _ -> Computed { shadow }
         | k -> k
     }
   in
@@ -131,6 +133,8 @@ let create_cumulation t v =
         kind = match i.kind with
           | ParameterInput _ -> ParameterInput { shadow = true }
           | PoolInput _ -> PoolInput { shadow = true }
+          | PoolIntermediate _ -> PoolIntermediate { shadow = true }
+          | Computed _ -> Computed { shadow = true }
           | k -> k
       })
   in
